@@ -1,7 +1,7 @@
 package me.jamino.wynnlodgrabber;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -49,7 +49,7 @@ public class LodPromptScreen extends Screen {
                         label("screen.wynnlodgrabber.accept", "Update LODs"),
                         button -> {
                             onAccept.run();
-                            Minecraft.getInstance().setScreen(null);
+                            Minecraft.getInstance().gui.setScreen(null);
                         })
                 .bounds(startX, y, buttonWidth, buttonHeight)
                 .build());
@@ -58,7 +58,7 @@ public class LodPromptScreen extends Screen {
                         Component.translatable("screen.wynnlodgrabber.notnow"),
                         button -> {
                             onNotNow.run();
-                            Minecraft.getInstance().setScreen(null);
+                            Minecraft.getInstance().gui.setScreen(null);
                         })
                 .bounds(startX + buttonWidth + spacing, y, buttonWidth, buttonHeight)
                 .build());
@@ -67,22 +67,22 @@ public class LodPromptScreen extends Screen {
                         label("screen.wynnlodgrabber.decline", "Skip This Version"),
                         button -> {
                             onDecline.run();
-                            Minecraft.getInstance().setScreen(null);
+                            Minecraft.getInstance().gui.setScreen(null);
                         })
                 .bounds(startX + (buttonWidth + spacing) * 2, y, buttonWidth, buttonHeight)
                 .build());
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
-        guiGraphics.drawCenteredString(this.font, getTitle(), width / 2, height / 2 - 40, 0xFFFFFFFF);
+        guiGraphics.centeredText(this.font, getTitle(), width / 2, height / 2 - 40, 0xFFFFFFFF);
 
         LodManifest.Package pkg = LodManifest.current().get("Distant Horizons".equals(modLabel) ? "dh" : "voxy");
         String downloadSize = pkg != null ? LodProgress.formatBytes(pkg.size) : "a large file";
@@ -102,7 +102,7 @@ public class LodPromptScreen extends Screen {
         int startY = height / 2 - 20;
 
         for (int i = 0; i < descriptionLines.length; i++) {
-            guiGraphics.drawCenteredString(
+            guiGraphics.centeredText(
                     this.font,
                     Component.literal(descriptionLines[i]),
                     width / 2,
@@ -120,6 +120,6 @@ public class LodPromptScreen extends Screen {
     @Override
     public void onClose() {
         onNotNow.run();
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().gui.setScreen(null);
     }
 }

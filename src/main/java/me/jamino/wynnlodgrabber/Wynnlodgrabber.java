@@ -22,7 +22,7 @@ import java.util.concurrent.CancellationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 public class Wynnlodgrabber implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("wynnlodgrabber");
@@ -141,7 +141,7 @@ public class Wynnlodgrabber implements ModInitializer {
         // Show conflict screen once if both LOD mods are installed
         if (dhLoaded && voxyLoaded && !conflictShown) {
             conflictShown = true;
-            client.execute(() -> client.setScreen(new ConflictScreen()));
+            client.execute(() -> client.gui.setScreen(new ConflictScreen()));
             return;
         }
 
@@ -149,7 +149,7 @@ public class Wynnlodgrabber implements ModInitializer {
 
         if (client.player == null) return;
 
-        if (readyPromptQueued && client.screen == null && hasPending() && !isInstallRunning()) {
+        if (readyPromptQueued && client.gui.screen() == null && hasPending() && !isInstallRunning()) {
             readyPromptQueued = false;
             showReadyScreen(client);
         }
@@ -171,13 +171,13 @@ public class Wynnlodgrabber implements ModInitializer {
     private void tryAutoInstallAtTitle(Minecraft client) {
         if (autoInstallTried || config == null || client.level != null || !hasPending()) return;
         if (isDownloading() || isInstallRunning()) return;
-        if (!(client.screen instanceof TitleScreen || client.screen instanceof JoinMultiplayerScreen)) return;
+        if (!(client.gui.screen() instanceof TitleScreen || client.gui.screen() instanceof JoinMultiplayerScreen)) return;
 
         autoInstallTried = true;
         // At game launch the LOD mod has no world loaded, so there is nothing to wait for.
         LodInstallJob job = newInstallJob(false, sessionHadWorld ? INSTALL_SETTLE_SECONDS : 0);
         installJob = job;
-        client.setScreen(new LodInstallScreen(job));
+        client.gui.setScreen(new LodInstallScreen(job));
         job.start();
     }
 
@@ -195,7 +195,7 @@ public class Wynnlodgrabber implements ModInitializer {
             if (!serverAddress.contains("wynncraft")) return;
 
             // Don't stack screens on top of whatever the player has open (including our own prompt).
-            if (client.screen != null) return;
+            if (client.gui.screen() != null) return;
 
             // A finished download from an earlier session is waiting: offer to install it instead of re-asking.
             if (hasPending()) {
@@ -225,8 +225,8 @@ public class Wynnlodgrabber implements ModInitializer {
     }
 
     private void showDownloadPrompt(Minecraft client, String label, String mod) {
-        client.execute(() -> client.setScreen(new LodPromptScreen(
-                client.screen,
+        client.execute(() -> client.gui.setScreen(new LodPromptScreen(
+                client.gui.screen(),
                 label,
                 () -> onYesCommand(client, mod),
                 () -> onNoCommand(client, mod),
@@ -240,8 +240,8 @@ public class Wynnlodgrabber implements ModInitializer {
     private void showUpdatePrompt(Minecraft client, String version) {
         String mod = dhLoaded ? "dh" : "voxy";
         String label = dhLoaded ? "Distant Horizons" : "Voxy";
-        client.execute(() -> client.setScreen(new LodPromptScreen(
-                client.screen,
+        client.execute(() -> client.gui.setScreen(new LodPromptScreen(
+                client.gui.screen(),
                 label,
                 version,
                 () -> onYesCommand(client, mod),
@@ -443,7 +443,7 @@ public class Wynnlodgrabber implements ModInitializer {
         String label = "dh".equals(mod) ? "Distant Horizons" : "Voxy";
         LodProgress progress = new LodProgress(mod, label);
         activeDownload = progress;
-        client.getToastManager().addToast(new LodDownloadToast(progress));
+        client.gui.toastManager().addToast(new LodDownloadToast(progress));
         sendChat(client, "Downloading " + label + " LODs in the background - keep playing! "
                 + "Progress is shown in the corner.", ChatFormatting.YELLOW);
 
@@ -529,7 +529,7 @@ public class Wynnlodgrabber implements ModInitializer {
 
     private void showReadyScreen(Minecraft client) {
         String label = "dh".equals(config.pendingMod) ? "Distant Horizons" : "Voxy";
-        client.setScreen(new InstallReadyScreen(
+        client.gui.setScreen(new InstallReadyScreen(
                 label,
                 () -> beginInstallNow(client),
                 () -> sendChat(client, "OK! The LODs will be installed when you leave the server. "
@@ -564,7 +564,7 @@ public class Wynnlodgrabber implements ModInitializer {
         if (inWorld) {
             client.disconnect(screen, false);
         } else {
-            client.setScreen(screen);
+            client.gui.setScreen(screen);
         }
         job.start();
     }
@@ -671,7 +671,7 @@ public class Wynnlodgrabber implements ModInitializer {
     private static void sendChat(Minecraft client, String message, ChatFormatting color) {
         client.execute(() -> {
             if (client.player != null) {
-                client.player.displayClientMessage(Component.literal(message).withStyle(color), false);
+                client.gui.chatListener().handleSystemMessage(Component.literal(message).withStyle(color), false);
             }
         });
     }
@@ -679,7 +679,7 @@ public class Wynnlodgrabber implements ModInitializer {
     private static void sendClickable(Minecraft client, String message, String command, ChatFormatting color) {
         client.execute(() -> {
             if (client.player != null) {
-                client.player.displayClientMessage(Component.literal(message)
+                client.gui.chatListener().handleSystemMessage(Component.literal(message)
                         .withStyle(color)
                         .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(command))), false);
             }

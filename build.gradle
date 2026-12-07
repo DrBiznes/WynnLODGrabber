@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.15-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
 
@@ -20,16 +20,16 @@ repositories {
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation 'com.google.code.gson:gson:2.10.1'
 
-    // Distant Horizons API
-    implementation "maven.modrinth:DistantHorizonsApi:4.0.0"
-    // Distant Horizons mod (runtime only) - update version tag for 1.21.11 build
-    modRuntimeOnly "maven.modrinth:DistantHorizons:2.4.5-b-1.21.11"
+    // Distant Horizons API (7.3.0 is the API version shipped in Distant Horizons 3.4.0)
+    implementation "maven.modrinth:DistantHorizonsApi:7.3.0"
+    // Distant Horizons mod (dev runtime only). Off until Distant Horizons publishes a 26.4 build; the newest one,
+    // 3.4.0-26.3, targets Minecraft 26.3 and will not load on 26.4. Re-enable with the 26.4 version tag.
+    // runtimeOnly "maven.modrinth:DistantHorizons:3.4.0-26.3"
 
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 processResources {
@@ -46,14 +46,14 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    it.options.release = 25
 }
 
 java {
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {

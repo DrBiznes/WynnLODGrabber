@@ -1,7 +1,7 @@
 package me.jamino.wynnlodgrabber;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 
@@ -54,7 +54,7 @@ public class LodDownloadToast implements Toast {
     }
 
     @Override
-    public void render(GuiGraphics graphics, Font font, long visibleTime) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long visibleTime) {
         int w = width();
         int h = height();
 
@@ -111,8 +111,8 @@ public class LodDownloadToast implements Toast {
             }
         }
 
-        graphics.drawString(font, font.plainSubstrByWidth(title, w - 16), 8, 5, TEXT);
-        graphics.drawString(font, font.plainSubstrByWidth(line == null ? "" : line, w - 16), 8, 15, TEXT_DIM);
+        graphics.text(font, font.plainSubstrByWidth(title, w - 16), 8, 5, TEXT);
+        graphics.text(font, font.plainSubstrByWidth(line == null ? "" : line, w - 16), 8, 15, TEXT_DIM);
 
         int barX = 8;
         int barY = h - 8;

@@ -1,7 +1,7 @@
 package me.jamino.wynnlodgrabber;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,9 +58,9 @@ public class LodInstallScreen extends Screen {
         if (primaryButton == null) return;
         LodProgress.Phase phase = job.progress.phase();
         boolean finished = phase == LodProgress.Phase.INSTALLED || phase == LodProgress.Phase.FAILED;
-        primaryButton.visible = finished;
+        primaryButton.setVisible(finished);
         primaryButton.active = finished;
-        menuButton.visible = finished;
+        menuButton.setVisible(finished);
         menuButton.active = finished;
 
         if (phase == LodProgress.Phase.FAILED) {
@@ -79,7 +79,7 @@ public class LodInstallScreen extends Screen {
     }
 
     private void goToMenu() {
-        Minecraft.getInstance().setScreen(new TitleScreen());
+        Minecraft.getInstance().gui.setScreen(new TitleScreen());
     }
 
     private void rejoin() {
@@ -129,8 +129,8 @@ public class LodInstallScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         LodProgress progress = job.progress;
         int cx = width / 2;
@@ -139,48 +139,48 @@ public class LodInstallScreen extends Screen {
 
         switch (progress.phase()) {
             case WAITING -> {
-                graphics.drawCenteredString(font, "Installing " + progress.label + " LODs", cx, top, WHITE);
-                graphics.drawCenteredString(font, "Leaving the server safely...", cx, top + lineHeight * 2, WHITE);
-                graphics.drawCenteredString(font, "Please keep the game open - this only takes a moment.",
+                graphics.centeredText(font, "Installing " + progress.label + " LODs", cx, top, WHITE);
+                graphics.centeredText(font, "Leaving the server safely...", cx, top + lineHeight * 2, WHITE);
+                graphics.centeredText(font, "Please keep the game open - this only takes a moment.",
                         cx, top + lineHeight * 3, GRAY);
                 drawBar(graphics, cx, top + lineHeight * 5, progress.fraction(), GREEN);
             }
             case INSTALLING -> {
-                graphics.drawCenteredString(font, "Installing " + progress.label + " LODs", cx, top, WHITE);
+                graphics.centeredText(font, "Installing " + progress.label + " LODs", cx, top, WHITE);
                 String detail = progress.detail.isEmpty()
                         ? "Moving files into place..." : progress.detail;
-                graphics.drawCenteredString(font, detail, cx, top + lineHeight * 2, WHITE);
-                graphics.drawCenteredString(font, "Please keep the game open - this only takes a moment.",
+                graphics.centeredText(font, detail, cx, top + lineHeight * 2, WHITE);
+                graphics.centeredText(font, "Please keep the game open - this only takes a moment.",
                         cx, top + lineHeight * 3, GRAY);
                 drawBar(graphics, cx, top + lineHeight * 5, Math.max(0.05f, progress.fraction()), GREEN);
             }
             case INSTALLED -> {
-                graphics.drawCenteredString(font, "LODs installed!", cx, top, GREEN);
-                graphics.drawCenteredString(font, "Rejoin Wynncraft to start using your new " + progress.label + " LODs.",
+                graphics.centeredText(font, "LODs installed!", cx, top, GREEN);
+                graphics.centeredText(font, "Rejoin Wynncraft to start using your new " + progress.label + " LODs.",
                         cx, top + lineHeight * 2, WHITE);
                 if (rejoinAt > 0) {
                     long seconds = Math.max(1, (rejoinAt - System.currentTimeMillis() + 999) / 1000);
-                    graphics.drawCenteredString(font, "Rejoining in " + seconds + "s...  (press Esc to cancel)",
+                    graphics.centeredText(font, "Rejoining in " + seconds + "s...  (press Esc to cancel)",
                             cx, top + lineHeight * 3, GRAY);
                 }
             }
             case FAILED -> {
-                graphics.drawCenteredString(font, "LOD install failed", cx, top, RED);
+                graphics.centeredText(font, "LOD install failed", cx, top, RED);
                 List<FormattedCharSequence> lines = font.split(Component.literal(progress.error), 320);
                 int y = top + lineHeight * 2;
                 for (FormattedCharSequence line : lines) {
-                    graphics.drawCenteredString(font, line, cx, y, WHITE);
+                    graphics.centeredText(font, line, cx, y, WHITE);
                     y += lineHeight;
                 }
-                graphics.drawCenteredString(font, "Your existing LOD data was left untouched.", cx, y + 2, GRAY);
+                graphics.centeredText(font, "Your existing LOD data was left untouched.", cx, y + 2, GRAY);
             }
             default -> {
-                graphics.drawCenteredString(font, "Preparing install...", cx, top, WHITE);
+                graphics.centeredText(font, "Preparing install...", cx, top, WHITE);
             }
         }
     }
 
-    private void drawBar(GuiGraphics graphics, int cx, int y, float fraction, int color) {
+    private void drawBar(GuiGraphicsExtractor graphics, int cx, int y, float fraction, int color) {
         int barWidth = 220;
         int x = cx - barWidth / 2;
         graphics.fill(x - 1, y - 1, x + barWidth + 1, y + 7, 0xFF000000);

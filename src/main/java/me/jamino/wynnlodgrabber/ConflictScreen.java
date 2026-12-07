@@ -1,7 +1,7 @@
 package me.jamino.wynnlodgrabber;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -22,15 +22,15 @@ public class ConflictScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
-        guiGraphics.drawCenteredString(this.font, getTitle(), this.width / 2, this.height / 2 - 50, 0xFFFF5555);
+        guiGraphics.centeredText(this.font, getTitle(), this.width / 2, this.height / 2 - 50, 0xFFFF5555);
 
         String[] lines = {
             "Both Distant Horizons and Voxy are installed.",
@@ -41,7 +41,7 @@ public class ConflictScreen extends Screen {
         int lineHeight = this.font.lineHeight + 2;
         int startY = this.height / 2 - 20;
         for (int i = 0; i < lines.length; i++) {
-            guiGraphics.drawCenteredString(this.font, Component.literal(lines[i]),
+            guiGraphics.centeredText(this.font, Component.literal(lines[i]),
                     this.width / 2, startY + (i * lineHeight), 0xFFFFFFFF);
         }
     }
